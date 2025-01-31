@@ -37,6 +37,7 @@ int main(int argc, char * argv[]){
 		//child
 		res = store(TEST_DATA + 2); // blocks here
 		assert(res == OK);
+		pause();
 		return OK;
 	}
 
