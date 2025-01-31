@@ -271,6 +271,7 @@ int do_retrieve_nb(message * m){
 	if ( (storer != NOSERV) 	// equal when called from proc_exited
 		&& !in_queue(&storers, storer) && !in_queue(&retrievers, storer)){
 		int result = cancel_watch_exit(storer);
+		printf("TST: do_retrieve_nb cancel_watch on %d\n", storer);
 		if (verbose && result != OK){
 			printf("TST: cancelwatch for %d failed with %d.\n",  storer, errno);
 		}
@@ -298,12 +299,13 @@ int do_retrieve_nb(message * m){
 
 static int do_store_common(endpoint_t source, int data, int start_watching){
 	if (!is_empty) return ENOSPC;
-
 	storage = data;
 	is_empty = FALSE;
 	storer = source;
+	printf("TST: do_store_common on %d\n", storer);
 	if (start_watching){
 		if (verbose) printf("TST: Registering watch_exit for %d.\n", source);
+		printf("TST: do_retrieve_nb watch_exit on %d\n", storer);
   		if (watch_exit(storer)!= OK){
 			printf("TST: watchexit failed with errno: %d,\n", errno);
 			return -errno;

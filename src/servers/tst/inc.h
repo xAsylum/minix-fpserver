@@ -5,8 +5,8 @@
 #include <minix/sysutil.h>
 #include <minix/syslib.h>
 
-#include <minix/es.h>
-
+#include <minix/rs.h>
+#include <fps.h>
 #include <unistd.h>
 #include <errno.h>
 #include <signal.h>

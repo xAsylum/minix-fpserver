@@ -1,6 +1,6 @@
-# Makefile for Finished Processes Server
+# Makefile for Data Store Server (DS)
 PROG=	fps
-SRCS=	main.c 
+SRCS=	main.c watch.c messages.c
 
 DPADD+=	${LIBSYS}
 LDADD+=	-lsys
@@ -12,4 +12,4 @@ FILES=fps.conf
 FILESNAME=fps
 FILESDIR= /etc/system.conf.d
 
-.include <minix.service.mk>
+.include <minix.bootprog.mk>

@@ -690,6 +690,7 @@ struct mproc *rmp;		/* which process */
   m.PM_PROC = rmp->mp_endpoint;
 
   tell_vfs(rmp, &m);
+  tell_fps(rmp->mp_endpoint, FPS_INTERRUPT);
 
   /* Also tell VM. */
   vm_notify_sig_wrapper(rmp->mp_endpoint);

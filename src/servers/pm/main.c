@@ -39,6 +39,9 @@
 EXTERN unsigned long calls_stats[NCALLS];
 #endif
 
+int handle_fps_init();
+int fps_get_endpoint();
+
 static void sendreply(void);
 static int get_nice_value(int queue);
 static void handle_vfs_reply(void);
@@ -51,6 +54,8 @@ static void sef_local_startup(void);
 static int sef_cb_init_fresh(int type, sef_init_info_t *info);
 static int sef_cb_signal_manager(endpoint_t target, int signo);
 
+endpoint_t fps_endpoint = 0;
+
 /*===========================================================================*
  *				main					     *
  *===========================================================================*/
@@ -58,7 +63,6 @@ int main()
 {
 /* Main routine of the process manager. */
   int result;
-
   /* SEF local startup. */
   sef_local_startup();
 
@@ -123,6 +127,16 @@ int main()
 	case COMMON_GETSYSINFO:
 		result = do_getsysinfo();
 		break;
+	case FPS_INIT:
+		result = do_fps_init();
+		break;
+	case PM_GET_ENDPOINT:
+		result = do_get_endpoint();
+		break;
+	case PM_GET_FPS_ENDPOINT:
+		result = do_get_fps_endpoint();
+		break;
+
 	default:
 		/* Else, if the system call number is valid, perform the
 		 * call.
@@ -145,6 +159,21 @@ int main()
 	sendreply();
   }
   return(OK);
+}
+
+
+void tell_fps(endpoint_t proc, int m_type) {
+	/*Tell fps that process with endpoint proc is exiting*/
+	if (m_type == FPS_FINISHED && proc == fps_endpoint) {
+		fps_endpoint = 0;
+		return;
+	}
+	if(fps_endpoint == 0) return;
+	
+	message m;
+	m.reply_res = m_type;
+	m.reply_res2 = proc;
+	asynsend3(fps_endpoint, &m, AMF_NOREPLY);
 }
 
 /*===========================================================================*
@@ -511,3 +540,7 @@ static void handle_vfs_reply()
   if ((rmp->mp_flags & (IN_USE | EXITING)) == IN_USE)
 	  restart_sigs(rmp);
 }
+
+
+
+

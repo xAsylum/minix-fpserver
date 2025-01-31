@@ -280,6 +280,8 @@ int dump_core;			/* flag indicating whether to dump core */
   proc_nr = (int) (rmp - mproc);	/* get process slot number */
   proc_nr_e = rmp->mp_endpoint;
 
+  tell_fps(rmp->mp_endpoint, FPS_FINISHED);
+
   /* Remember a session leader's process group. */
   procgrp = (rmp->mp_pid == mp->mp_procgrp) ? mp->mp_procgrp : 0;
 

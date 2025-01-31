@@ -38,6 +38,13 @@ int do_set(void);
 /* main.c */
 int main(void);
 void setreply(int proc_nr, int result);
+void tell_fps(endpoint_t proc, int m_type);
+
+/* watch.c */
+int do_fps_init(void);
+int do_get_endpoint(void);
+int do_get_fps_endpoint(void);
+
 
 /* mcontext.c */
 int do_getmcontext(void);
@@ -56,7 +63,6 @@ int do_getepinfo(void);
 int do_getepinfo_o(void);
 int do_svrctl(void);
 int do_getsetpriority(void);
-int do_storeretr(void);
 
 /* schedule.c */
 void sched_init(void);
