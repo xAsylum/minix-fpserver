@@ -1296,5 +1296,7 @@
 #define FPS_INIT 	(FPS_BASE + 8)
 #define PM_GET_ENDPOINT (FPS_BASE + 9)
 
+#define FPS_WAITING_FOR (FPS_BASE + 10)
+
 
 /* _MINIX_COM_H */

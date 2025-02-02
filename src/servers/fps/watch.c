@@ -9,6 +9,7 @@ typedef struct {
     int watchers_count;
     endpoint_t watchers[NR_PROCS];
     endpoint_t watched_endpoint;
+    pid_t watched_pid;
     int unread_notifications;
     int finished_notifications[NR_PROCS];
 } client_instance;
@@ -32,7 +33,8 @@ int register_endpoint(endpoint_t endpoint) {
     registered_endpoints[registered_endpoints_count] = endpoint;
     clients[registered_endpoints_count].watchers_count = 0;
     clients[registered_endpoints_count].unread_notifications = 0;
-    clients[registered_endpoints_count].watched_endpoint = -1;
+    clients[registered_endpoints_count].watched_endpoint = NONE;
+    clients[registered_endpoints_count].watched_pid = -1;
     return registered_endpoints_count++;
 }
 
@@ -56,17 +58,19 @@ void unregister_endpoint(endpoint_t endpoint) {
     if(i != -1) rewrite_structs(i);
 }
 
-int add_watch(endpoint_t watched_endpoint, endpoint_t watcher_endpoint, int user_task) {
+int add_watch(endpoint_t watched_endpoint, endpoint_t watcher_endpoint, int user_task, pid_t watched_pid) {
     int watcher = register_endpoint(watcher_endpoint);
     int watched = register_endpoint(watched_endpoint);
     for (int i = 0; i < clients[watched].watchers_count; i++)
         if(clients[watched].watchers[i] == watcher_endpoint) return (OK);
     clients[watched].watchers[clients[watched].watchers_count] = watcher_endpoint;
     clients[watched].watchers_count++;
-    if(user_task == 1)
+    if(user_task == 1) {
         clients[watcher].watched_endpoint = watched_endpoint;
+        clients[watcher].watched_pid = watched_pid;
+    }
     else
-        clients[watcher].watched_endpoint = -1;
+        clients[watcher].watched_endpoint = NONE;
     return (OK);
 }
 
@@ -94,7 +98,8 @@ int handle_finished(endpoint_t proc_endpoint) {
         int watcher_id = id_from_endpoint(watcher);
         if(watcher_id == -1) continue;
         if(clients[watcher_id].watched_endpoint == proc_endpoint) {
-            clients[watcher_id].watched_endpoint = -1;
+            clients[watcher_id].watched_endpoint = NONE;
+            clients[watcher_id].watched_pid = -1;
             message m;
             m.m_type = OK;
             sendnb(watcher, &m);
@@ -116,8 +121,10 @@ int handle_interrupt(endpoint_t proc) {
     if((r = id_from_endpoint(proc)) == -1) return 0;
     
     // printf("[FPS] Interrupted process %d\n", proc );
-    if(clients[r].watched_endpoint == -1) return 0;
+    if(clients[r].watched_endpoint == NONE) return 0;
     int w_id = id_from_endpoint(clients[r].watched_endpoint);
+    clients[r].watched_endpoint = NONE;
+    clients[r].watched_pid = -1;
     if(w_id == -1) return 0; //shouldn't come here
     int wc = clients[w_id].watchers_count;
     int k;
@@ -145,4 +152,16 @@ endpoint_t query_exit(endpoint_t proc_endpoint, int* unread) {
     }
     *unread = clients[proc_id].unread_notifications - 1;
     return (clients[proc_id].finished_notifications[--clients[proc_id].unread_notifications]);
+}
+
+int waiting_for(endpoint_t watcher, int* res) {
+    //printf("[FPS] Waiting for execution\n");
+    int process = id_from_endpoint(watcher);
+    if(process == -1 || clients[process].watched_endpoint == NONE) {
+        *res = 0;
+        // printf("[FPS] Process not found\n");
+        return -1;
+    }
+    *res = 1;
+    return clients[process].watched_pid;
 }

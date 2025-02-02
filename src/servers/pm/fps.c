@@ -27,10 +27,16 @@ int do_get_endpoint() {
 
 	register struct mproc *process;
 	endpoint_t endp;
-	if((process = find_proc(req)) == NULL) return (EINVAL);
-	endp = process->mp_endpoint;
+	process = find_proc(req);
   	register struct mproc *rmp = &mproc[proc_nr];
+	if(process == NULL) {
+		// printf("[PM] Endpoint not found!");
+		rmp->mp_reply.reply_res2 = NONE;
+		return (OK);
+	}
+	endp = process->mp_endpoint;
 	rmp->mp_reply.reply_res2 = endp;
+	// printf("[PM] Endpoint found: %d!", endp);
 	return (OK);
 }
 

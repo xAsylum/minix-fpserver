@@ -9,6 +9,7 @@
 static char s_frame[S_FRAME_SIZE];	/* static storage for process frame */
 static char *frame;			/* pointer to process frame buffer */
 
+static void pid_waiting_for(int slot);
 static void pid_psinfo(int slot);
 static void pid_cmdline(int slot);
 static void pid_environ(int slot);
@@ -22,12 +23,14 @@ struct file pid_files[] = {
 	{ "cmdline",	REG_ALL_MODE,	(data_t) pid_cmdline	},
 	{ "environ",	REG_ALL_MODE,	(data_t) pid_environ	},
 	{ "map",	REG_ALL_MODE,	(data_t) pid_map	},
+	{ "waiting_for",	REG_ALL_MODE,	(data_t) pid_waiting_for	},
 	{ NULL,		0,		(data_t) NULL		}
 };
 
 /*===========================================================================*
  *				is_zombie				     *
  *===========================================================================*/
+
 static int is_zombie(int slot)
 {
 	/* Is the given slot a zombie process?
@@ -35,6 +38,31 @@ static int is_zombie(int slot)
 
 	return (slot >= NR_TASKS && 
 		(mproc[slot - NR_TASKS].mp_flags & (TRACE_ZOMBIE | ZOMBIE)));
+}
+
+
+/*===========================================================================*
+ *				pid_waiting_for				     *
+ *===========================================================================*/
+
+static void pid_waiting_for(int i) {
+	message m;
+	m.m_type = PM_GET_FPS_ENDPOINT;
+    if(sendrec(PM_PROC_NR, &m) != 0) return;
+	int pi = i - NR_TASKS;
+	endpoint_t fps_endpoint = m.m1_i1;
+	if(fps_endpoint == NONE)  {
+		buf_printf("");
+		return;
+	}
+	m.m_type = FPS_WAITING_FOR;
+	m.m1_i1 = mproc[pi].mp_pid;
+	if(sendrec(fps_endpoint, &m) != 0) return;
+	if(m.m_type != OK) {
+		buf_printf("");
+		return;
+	}
+	buf_printf("%d", m.m1_i1);
 }
 
 /*===========================================================================*

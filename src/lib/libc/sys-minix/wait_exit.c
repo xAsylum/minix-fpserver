@@ -11,11 +11,15 @@
 #include <stdio.h>
 #include <fps.h>
 
-endpoint_t _get_fps_endpoint();
+endpoint_t _get_fps_endpoint() {
+    message m;
+    if(_syscall(PM_PROC_NR, PM_GET_FPS_ENDPOINT, &m) != 0) return -1;
+    return m.m1_i1;
+}
 
 int wait_exit(pid_t p) {
     endpoint_t fps = _get_fps_endpoint();
-    if(fps == -1) {
+    if(fps == NONE) {
         printf("invalid fps endpoint!\n");
         errno = ENOSYS;
         return -1;
@@ -30,8 +34,4 @@ int wait_exit(pid_t p) {
     return -1;
 }
 
-endpoint_t _get_fps_endpoint() {
-    message m;
-    if(_syscall(PM_PROC_NR, PM_GET_FPS_ENDPOINT, &m) != 0) return -1;
-    return m.m1_i1;
-}
+

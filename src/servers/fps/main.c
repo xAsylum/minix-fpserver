@@ -47,6 +47,9 @@ int main(int argc, char **argv)
         case FPS_QUERY:
           result = message_query(&m_in, who_e);
         break;
+        case FPS_WAITING_FOR:
+          result = message_waiting_for(&m_in);
+        break;
         default:
           result = EBADMSG;
         break;

@@ -54,7 +54,7 @@ static void sef_local_startup(void);
 static int sef_cb_init_fresh(int type, sef_init_info_t *info);
 static int sef_cb_signal_manager(endpoint_t target, int signo);
 
-endpoint_t fps_endpoint = 0;
+endpoint_t fps_endpoint = NONE;
 
 /*===========================================================================*
  *				main					     *
@@ -165,10 +165,10 @@ int main()
 void tell_fps(endpoint_t proc, int m_type) {
 	/*Tell fps that process with endpoint proc is exiting*/
 	if (m_type == FPS_FINISHED && proc == fps_endpoint) {
-		fps_endpoint = 0;
+		fps_endpoint = NONE;
 		return;
 	}
-	if(fps_endpoint == 0) return;
+	if(fps_endpoint == NONE) return;
 	
 	message m;
 	m.reply_res = m_type;
