@@ -36,12 +36,12 @@ int message_watch(message* m_ptr, endpoint_t watcher) {
         mess.m1_i1 = m_ptr->m1_i1;
         if (sendrec(PM_PROC_NR, &mess) != OK) { 
             // printf("PM couldn't process request for pid: %d, return message: %d\n", mess.m1_i1, mess.m_type);
-            return EINVAL;
+            return ESRCH;
         }
         // printf("[FPS] Waiting for endpoint: %d\n", mess.m1_i1);
         if(mess.m1_i1 == NONE) {
             // printf("[FPS] Invalid endpoint\n");
-            return EINVAL;
+            return ESRCH;
         }
         watched = (endpoint_t)mess.m1_i1;
     }
