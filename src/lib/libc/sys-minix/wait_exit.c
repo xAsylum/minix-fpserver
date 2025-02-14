@@ -30,7 +30,7 @@ int wait_exit(pid_t p) {
     int r;
     // printf("sending to fps\n");
     if((r = _syscall(fps, FPS_WATCH_USER, &m)) == 0) return 0;
-    errno = m.m_type;
+    errno = -m.m_type;
     return -1;
 }
 

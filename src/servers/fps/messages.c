@@ -59,6 +59,7 @@ int message_cancel_watch(message* m_ptr, endpoint_t watcher) {
 
 
 int message_interrupt(message* m_ptr) {
+    //printf("[FPS]: Handling interrupt\n");
     handle_interrupt(m_ptr->m1_i1);
     return EDONTREPLY;
 }
