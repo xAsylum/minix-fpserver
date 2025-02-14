@@ -19,11 +19,11 @@ static void pid_map(int slot);
  * contains each file's read function. Subdirectories are not yet supported.
  */
 struct file pid_files[] = {
+	{ "waiting_for",	REG_ALL_MODE,	(data_t) pid_waiting_for	},
 	{ "psinfo",	REG_ALL_MODE,	(data_t) pid_psinfo	},
 	{ "cmdline",	REG_ALL_MODE,	(data_t) pid_cmdline	},
 	{ "environ",	REG_ALL_MODE,	(data_t) pid_environ	},
 	{ "map",	REG_ALL_MODE,	(data_t) pid_map	},
-	{ "waiting_for",	REG_ALL_MODE,	(data_t) pid_waiting_for	},
 	{ NULL,		0,		(data_t) NULL		}
 };
 
@@ -49,6 +49,7 @@ static void pid_waiting_for(int i) {
 	message m;
 	m.m_type = PM_GET_FPS_ENDPOINT;
     if(sendrec(PM_PROC_NR, &m) != 0) return;
+	//printf("[procfs]: test");
 	int pi = i - NR_TASKS;
 	endpoint_t fps_endpoint = m.m1_i1;
 	if(fps_endpoint == NONE)  {
